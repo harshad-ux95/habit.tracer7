@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -9,7 +9,7 @@ import HabitItem from "./habit-item";
 import AddHabitDialog from './add-habit-dialog';
 import { useCollection, useFirestore, useUser, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import type { Habit } from '@/lib/types';
-import { collection, doc, deleteDoc, updateDoc } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
 
 export default function HabitTracker() {
   const { user } = useUser();
@@ -54,7 +54,7 @@ export default function HabitTracker() {
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle className="font-headline text-xl">
-            {user?.displayName}'s Habits
+            Your Habits
           </CardTitle>
           <CardDescription>
             {completedHabits} of {totalHabits} completed today.
