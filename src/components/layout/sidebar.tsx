@@ -10,7 +10,7 @@ import AiSuggestionsDialog from '../dashboard/ai-suggestions-dialog';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '#', label: 'Friends', icon: Users },
+  { href: '/friends', label: 'Friends', icon: Users },
   { href: '#', label: 'Settings', icon: Settings },
 ];
 
