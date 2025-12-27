@@ -12,7 +12,7 @@ const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/friends', label: 'Friends', icon: Users },
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
-  { href: '#', label: 'Settings', icon: Settings },
+  { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function AppSidebar() {
