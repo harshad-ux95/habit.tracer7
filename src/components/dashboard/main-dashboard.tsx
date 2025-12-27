@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useDoc, useFirebase, useMemoFirebase, useFirestore } from '@/firebase';
@@ -38,46 +37,39 @@ export default function MainDashboard() {
   const RankIcon = userProfile ? rankIcons[userProfile.rank] : BronzeRankIcon;
 
   return (
-    <div className="grid gap-6 md:gap-8">
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="flex flex-col gap-6">
+       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <StatsCard
           title="Current Rank"
           value={userProfile?.rank || 'Bronze'}
           icon={RankIcon}
           iconClass="text-yellow-400"
-          description="Keep it up!"
         />
         <StatsCard
           title="Longest Streak"
           value={`${userProfile?.streak || 0} days`}
           icon={TrendingUp}
-          description="Across all habits"
         />
         <StatsCard
           title="Habits Completed"
           value={userProfile?.habitsCompleted?.toString() || '0'}
           icon={CheckCircle}
-          description="Total all-time"
         />
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <HabitTracker />
+            <HabitTracker />
         </div>
-        <div className="lg:col-span-1">
-          <FriendsActivity />
+        <div className="flex flex-col gap-6">
+            <WeeklyProgressChart />
+            <FriendsActivity />
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
-        <div className="lg:col-span-3">
-          <WeeklyProgressChart />
-        </div>
-        <div className="lg:col-span-2">
+       <div className="grid grid-cols-1">
           <HabitPieChart />
-        </div>
-      </div>
+       </div>
     </div>
   );
 }

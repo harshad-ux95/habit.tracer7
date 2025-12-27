@@ -5,7 +5,7 @@ interface StatsCardProps {
   title: string;
   value: string;
   icon: React.ElementType;
-  description: string;
+  description?: string;
   iconClass?: string;
 }
 
@@ -17,8 +17,8 @@ export default function StatsCard({ title, value, icon: Icon, description, iconC
         <Icon className={cn("h-5 w-5 text-muted-foreground", iconClass)} />
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold font-headline">{value}</div>
-        <p className="text-xs text-muted-foreground">{description}</p>
+        <div className="text-2xl font-bold">{value}</div>
+        {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </CardContent>
     </Card>
   );

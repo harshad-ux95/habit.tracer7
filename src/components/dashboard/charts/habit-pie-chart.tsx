@@ -10,7 +10,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { habits } from '@/lib/data';
+import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import type { Habit } from '@/lib/types';
+
 
 const COLORS = [
   'hsl(var(--chart-1))',
@@ -21,7 +24,18 @@ const COLORS = [
 ];
 
 export default function HabitPieChart() {
+    const { user } = useUser();
+    const firestore = useFirestore();
+
+    const habitsQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return collection(firestore, 'users', user.uid, 'habits');
+    }, [firestore, user]);
+
+    const { data: habits } = useCollection<Habit>(habitsQuery);
+
   const data = useMemo(() => {
+    if (!habits) return [];
     const categoryCounts = habits.reduce((acc, habit) => {
       acc[habit.category] = (acc[habit.category] || 0) + 1;
       return acc;
@@ -33,7 +47,7 @@ export default function HabitPieChart() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline text-xl">Habit Categories</CardTitle>
+        <CardTitle>Habit Categories</CardTitle>
         <CardDescription>Distribution of your current habits.</CardDescription>
       </CardHeader>
       <CardContent>
