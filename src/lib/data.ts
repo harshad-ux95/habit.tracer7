@@ -25,10 +25,10 @@ export const habits: Habit[] = [
 ];
 
 export const friends: Friend[] = [
-    { id: 'f1', name: 'Brenda', avatarUrl: friendAvatar1, mutualHabits: 3 },
-    { id: 'f2', name: 'Charlie', avatarUrl: friendAvatar2, mutualHabits: 2 },
-    { id: 'f3', name: 'David', avatarUrl: friendAvatar3, mutualHabits: 4 },
-    { id: 'f4', name: 'Eve', avatarUrl: friendAvatar4, mutualHabits: 1 },
+    { id: 'f1', name: 'Brenda', avatarUrl: friendAvatar1, mutualHabits: 3, rank: 'Silver' },
+    { id: 'f2', name: 'Charlie', avatarUrl: friendAvatar2, mutualHabits: 2, rank: 'Bronze' },
+    { id: 'f3', name: 'David', avatarUrl: friendAvatar3, mutualHabits: 4, rank: 'Gold' },
+    { id: 'f4', name: 'Eve', avatarUrl: friendAvatar4, mutualHabits: 1, rank: 'Bronze' },
 ];
 
 export const weeklyProgressData = [

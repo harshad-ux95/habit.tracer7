@@ -11,6 +11,15 @@ import AppLayout from '@/components/layout/app-layout';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { UserPlus } from 'lucide-react';
+import { BronzeRankIcon, GoldRankIcon, MasterRankIcon, SilverRankIcon } from '@/components/icons/rank-icons';
+
+const rankIcons = {
+  Bronze: BronzeRankIcon,
+  Silver: SilverRankIcon,
+  Gold: GoldRankIcon,
+  Master: MasterRankIcon,
+};
+
 
 export default function FriendsPage() {
   return (
@@ -42,24 +51,31 @@ export default function FriendsPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {friends.map(friend => (
-                <div key={friend.id} className="flex items-center gap-4">
-                  <Avatar className="h-10 w-10 border-2 border-primary/50">
-                    <AvatarImage
-                      src={friend.avatarUrl}
-                      alt={friend.name}
-                      data-ai-hint="person portrait"
-                    />
-                    <AvatarFallback>{friend.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="font-medium">{friend.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {friend.mutualHabits} mutual habits
-                    </p>
+              {friends.map(friend => {
+                const RankIcon = rankIcons[friend.rank];
+                return (
+                  <div key={friend.id} className="flex items-center gap-4">
+                    <Avatar className="h-10 w-10 border-2 border-primary/50">
+                      <AvatarImage
+                        src={friend.avatarUrl}
+                        alt={friend.name}
+                        data-ai-hint="person portrait"
+                      />
+                      <AvatarFallback>{friend.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex-grow">
+                      <p className="font-medium">{friend.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {friend.mutualHabits} mutual habits
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <RankIcon className="h-5 w-5" />
+                      <span>{friend.rank}</span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </CardContent>
         </Card>

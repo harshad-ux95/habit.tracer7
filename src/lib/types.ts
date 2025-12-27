@@ -19,7 +19,8 @@ export type Habit = {
 
 export type Friend = {
   id: string;
-  name: string;
+  name:string;
   avatarUrl: string;
   mutualHabits: number;
+  rank: 'Bronze' | 'Silver' | 'Gold' | 'Master';
 };

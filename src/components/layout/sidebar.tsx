@@ -5,12 +5,13 @@ import { usePathname } from 'next/navigation';
 import { HabitTraceLogo } from '../icons/logo';
 import { Button } from '../ui/button';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, Users, Settings, Bot } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, Bot, Trophy } from 'lucide-react';
 import AiSuggestionsDialog from '../dashboard/ai-suggestions-dialog';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/friends', label: 'Friends', icon: Users },
+  { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { href: '#', label: 'Settings', icon: Settings },
 ];
 
