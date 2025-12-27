@@ -2,14 +2,13 @@
 
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { Check, Edit, Save, Trash2, TrendingUp, X } from "lucide-react";
+import { Check, Edit, Save, Trash2, TrendingUp, X, BookOpen, Dumbbell, Brain, Brush, LucideIcon } from "lucide-react";
 import type { Habit } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from '../ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Command, CommandGroup, CommandItem } from '@/components/ui/command';
-import { habits } from '@/lib/data';
 
 interface HabitItemProps {
   habit: Habit;
@@ -17,16 +16,26 @@ interface HabitItemProps {
   onDelete: (habitId: string) => void;
 }
 
+const iconMap: { [key: string]: LucideIcon } = {
+  BookOpen,
+  Dumbbell,
+  Brain,
+  Brush,
+  Check,
+};
+
 export default function HabitItem({ habit, onUpdate, onDelete }: HabitItemProps) {
-  const [isCompleted, setIsCompleted] = useState(habit.isCompletedToday);
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState(habit.name);
   const { toast } = useToast();
 
   const handleToggleComplete = () => {
-    const newCompletionState = !isCompleted;
-    setIsCompleted(newCompletionState);
-    onUpdate({ ...habit, isCompletedToday: newCompletionState, streak: newCompletionState ? habit.streak + 1 : habit.streak > 0 ? habit.streak -1 : 0 });
+    const newCompletionState = !habit.isCompletedToday;
+    onUpdate({ 
+        ...habit, 
+        isCompletedToday: newCompletionState, 
+        streak: newCompletionState ? habit.streak + 1 : Math.max(0, habit.streak - 1)
+    });
 
     if (newCompletionState) {
       toast({
@@ -43,11 +52,11 @@ export default function HabitItem({ habit, onUpdate, onDelete }: HabitItemProps)
     setIsEditing(false);
   };
   
-  const Icon = habit.icon;
+  const Icon = iconMap[habit.icon] || BookOpen;
 
   return (
     <div className="flex items-center gap-4 rounded-lg border p-3 pr-4 transition-all hover:bg-muted/50">
-      <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", isCompleted ? "bg-primary/20 text-primary" : "bg-muted")}>
+      <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", habit.isCompletedToday ? "bg-primary/20 text-primary" : "bg-muted")}>
         <Icon className="h-6 w-6" />
       </div>
       <div className="flex-1">
@@ -60,7 +69,7 @@ export default function HabitItem({ habit, onUpdate, onDelete }: HabitItemProps)
             onKeyDown={(e) => e.key === 'Enter' && handleSave()}
           />
         ) : (
-          <p className={cn("font-medium", isCompleted && "line-through text-muted-foreground")}>
+          <p className={cn("font-medium", habit.isCompletedToday && "line-through text-muted-foreground")}>
             {habit.name}
           </p>
         )}
@@ -82,14 +91,14 @@ export default function HabitItem({ habit, onUpdate, onDelete }: HabitItemProps)
         ) : (
             <>
                 <Button
-                    variant={isCompleted ? "default" : "outline"}
+                    variant={habit.isCompletedToday ? "default" : "outline"}
                     size="icon"
                     onClick={handleToggleComplete}
                     className={cn(
                     "h-9 w-9 rounded-full transition-all",
-                    isCompleted ? "bg-primary hover:bg-primary/90" : ""
+                    habit.isCompletedToday ? "bg-primary hover:bg-primary/90" : ""
                     )}
-                    aria-label={`Mark ${habit.name} as ${isCompleted ? 'incomplete' : 'complete'}`}
+                    aria-label={`Mark ${habit.name} as ${habit.isCompletedToday ? 'incomplete' : 'complete'}`}
                 >
                     <Check className="h-5 w-5" />
                 </Button>

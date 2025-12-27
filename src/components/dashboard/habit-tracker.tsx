@@ -6,34 +6,58 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import HabitItem from "./habit-item";
-import { habits as initialHabits, user } from "@/lib/data";
 import AddHabitDialog from './add-habit-dialog';
+import { useCollection, useFirestore, useUser, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import type { Habit } from '@/lib/types';
+import { collection, doc, deleteDoc, updateDoc } from 'firebase/firestore';
 
 export default function HabitTracker() {
-  const [habits, setHabits] = useState(initialHabits);
+  const { user } = useUser();
+  const firestore = useFirestore();
 
-  const handleAddHabit = (newHabit: Omit<typeof habits[0], 'id' | 'isCompletedToday' | 'streak'>) => {
-    const newHabitWithId = { ...newHabit, id: Date.now().toString(), isCompletedToday: false, streak: 0 };
-    setHabits([...habits, newHabitWithId]);
+  const habitsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'users', user.uid, 'habits');
+  }, [firestore, user]);
+  
+  const { data: habits, isLoading } = useCollection<Habit>(habitsQuery);
+
+  const handleAddHabit = (newHabit: Omit<Habit, 'id' | 'isCompletedToday' | 'streak' | 'userId' | 'icon'> & {icon: string, category: Habit['category']}) => {
+    if (!user || !habitsQuery) return;
+    const newHabitData: Omit<Habit, 'id'> = { 
+        ...newHabit, 
+        userId: user.uid, 
+        isCompletedToday: false, 
+        streak: 0 
+    };
+    addDocumentNonBlocking(habitsQuery, newHabitData);
   };
 
-  const handleUpdateHabit = (updatedHabit: typeof habits[0]) => {
-    setHabits(habits.map(h => h.id === updatedHabit.id ? updatedHabit : h));
+  const handleUpdateHabit = (updatedHabit: Habit) => {
+    if (!user) return;
+    const habitRef = doc(firestore, 'users', user.uid, 'habits', updatedHabit.id);
+    const { id, ...habitData } = updatedHabit;
+    updateDocumentNonBlocking(habitRef, habitData);
   };
 
   const handleDeleteHabit = (habitId: string) => {
-    setHabits(habits.filter(h => h.id !== habitId));
+    if (!user) return;
+    const habitRef = doc(firestore, 'users', user.uid, 'habits', habitId);
+    deleteDocumentNonBlocking(habitRef);
   };
+
+  const completedHabits = habits?.filter(h => h.isCompletedToday).length || 0;
+  const totalHabits = habits?.length || 0;
 
   return (
     <Card className="h-full">
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle className="font-headline text-xl">
-            {user.name}'s Habits
+            {user?.displayName}'s Habits
           </CardTitle>
           <CardDescription>
-            {habits.filter(h => h.isCompletedToday).length} of {habits.length} completed today.
+            {completedHabits} of {totalHabits} completed today.
           </CardDescription>
         </div>
         <AddHabitDialog onAddHabit={handleAddHabit}>
@@ -45,7 +69,8 @@ export default function HabitTracker() {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {habits.length > 0 ? (
+          {isLoading && <p>Loading habits...</p>}
+          {!isLoading && habits && habits.length > 0 ? (
             habits.map((habit) => (
               <HabitItem
                 key={habit.id}
@@ -55,7 +80,7 @@ export default function HabitTracker() {
               />
             ))
           ) : (
-            <div className="text-center py-8 text-muted-foreground">
+            !isLoading && <div className="text-center py-8 text-muted-foreground">
               <p>No habits yet. Add one to get started!</p>
             </div>
           )}

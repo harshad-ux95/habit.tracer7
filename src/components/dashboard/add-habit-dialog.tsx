@@ -14,13 +14,13 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { BookOpen, Dumbbell, Brain, Brush } from 'lucide-react';
+import { BookOpen, Dumbbell, Brain, Brush, LucideIcon } from 'lucide-react';
 import type { Habit } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 interface AddHabitDialogProps {
   children: React.ReactNode;
-  onAddHabit: (newHabit: Omit<Habit, 'id' | 'isCompletedToday' | 'streak'>) => void;
+  onAddHabit: (newHabit: { name: string; category: Habit['category']; icon: string }) => void;
 }
 
 const iconMap = {
@@ -47,7 +47,7 @@ export default function AddHabitDialog({ children, onAddHabit }: AddHabitDialogP
     onAddHabit({
       name: habitName,
       category: selectedCategory.name,
-      icon: iconMap[selectedCategory.icon],
+      icon: selectedCategory.icon,
     });
     setHabitName('');
     setSelectedCategory(categories[0]);
