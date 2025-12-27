@@ -1,3 +1,6 @@
+'use client';
+
+import React from 'react';
 import {
   Card,
   CardContent,
@@ -6,12 +9,28 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { friends } from '@/lib/data';
+import { friends as initialFriends } from '@/lib/data';
 import AppLayout from '@/components/layout/app-layout';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { UserPlus } from 'lucide-react';
-import { BronzeRankIcon, GoldRankIcon, MasterRankIcon, SilverRankIcon } from '@/components/icons/rank-icons';
+import { UserPlus, UserX } from 'lucide-react';
+import {
+  BronzeRankIcon,
+  GoldRankIcon,
+  MasterRankIcon,
+  SilverRankIcon,
+} from '@/components/icons/rank-icons';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 const rankIcons = {
   Bronze: BronzeRankIcon,
@@ -20,8 +39,13 @@ const rankIcons = {
   Master: MasterRankIcon,
 };
 
-
 export default function FriendsPage() {
+  const [friends, setFriends] = React.useState(initialFriends);
+
+  const handleRemoveFriend = (friendId: string) => {
+    setFriends(friends.filter(friend => friend.id !== friendId));
+  };
+
   return (
     <AppLayout>
       <div className="container mx-auto p-4">
@@ -31,7 +55,8 @@ export default function FriendsPage() {
           <CardHeader>
             <CardTitle>Add a Friend</CardTitle>
             <CardDescription>
-              Search for your friends by their name and send them a friend request.
+              Search for your friends by their name and send them a friend
+              request.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -73,6 +98,30 @@ export default function FriendsPage() {
                       <RankIcon className="h-5 w-5" />
                       <span>{friend.rank}</span>
                     </div>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-destructive h-8 w-8">
+                          <UserX className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone. This will permanently remove {friend.name} from your friends list.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleRemoveFriend(friend.id)}
+                            className="bg-destructive hover:bg-destructive/90"
+                          >
+                            Remove
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 );
               })}
