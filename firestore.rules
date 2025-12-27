@@ -1,0 +1,142 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model. All user-generated
+ * content (such as habits and their completions) is stored in a private data tree unique
+ * to each user. A user can only access, modify, or delete data that exists within their own
+ * dedicated path.
+ *
+ * Data Structure: The entire data model is hierarchical, with all user-specific collections
+ * nested under the top-level `/users/{userId}` path. This creates a clear and secure boundary,
+ * ensuring that queries for one user's data cannot inadvertently access another's.
+ *
+ * Key Security Decisions:
+ * - User Enumeration is Disallowed: Listing the top-level `/users` collection is forbidden to
+ *   protect user privacy and prevent scraping of user profiles. A user may only `get` their
+ *   own profile document.
+ * - No Cross-User Access: Even though a `friendIds` field exists on the User entity, these rules
+ *   do not grant any special read or write access to friends. This is the most secure default
+ *   posture; friend-based features would require explicit rule additions.
+ * - Path-Based Authorization: All authorization decisions are made based on the `{userId}` wildcard
+ *   in the document path, not by inspecting data fields. This is highly performant and secure.
+ *
+ * Denormalization for Authorization: To ensure fast and simple authorization checks, sub-collections
+ * like `habits` and `habitSuggestions` contain a denormalized `userId` field. On creation, these
+ * rules validate that the `userId` in the document body matches the `userId` in the path, ensuring
+ * relational integrity. For updates, these fields are enforced as immutable.
+ *
+ * Structural Segregation: The entire data model uses structural segregation by nesting all private
+ * user data (habits, completions, etc.) under a user-specific root document. This guarantees that
+ * list operations within these subcollections are inherently secure, as they only operate on a
+ * single user's data.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --------------------------------------------------------------------
+    // Helper Functions
+    // --------------------------------------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the primary function for enforcing the user-ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * A robust check for update and delete operations. It verifies that the user is the
+     * owner AND that the document they are trying to modify actually exists.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // --------------------------------------------------------------------
+    // User Profiles (/users)
+    // --------------------------------------------------------------------
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own profile document.
+     * @deny (list) Any user attempting to list all user profiles.
+     * @deny (get) User 'A' trying to read the profile of User 'B'.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    // --------------------------------------------------------------------
+    // User Habits (/users/{userId}/habits)
+    // --------------------------------------------------------------------
+
+    /**
+     * @description Controls access to a user's habits.
+     * @path /users/{userId}/habits/{habitId}
+     * @allow (create) An authenticated user creating a habit in their own subcollection.
+     * @deny (list) User 'A' trying to list the habits of User 'B'.
+     * @deny (update) User 'A' trying to update a habit belonging to User 'B'.
+     * @principle Enforces document ownership and validates relational integrity.
+     */
+    match /users/{userId}/habits/{habitId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    // --------------------------------------------------------------------
+    // Habit Completions (/users/{userId}/habitCompletions)
+    // --------------------------------------------------------------------
+
+    /**
+     * @description Controls access to a user's habit completion records.
+     * @path /users/{userId}/habitCompletions/{habitCompletionId}
+     * @allow (create) An authenticated user creating a completion record for one of their habits.
+     * @deny (get) User 'A' trying to read a completion record of User 'B'.
+     * @deny (delete) User 'A' trying to delete a completion record of User 'B'.
+     * @principle Enforces document ownership based on the path hierarchy.
+     */
+    match /users/{userId}/habitCompletions/{habitCompletionId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    // --------------------------------------------------------------------
+    // Habit Suggestions (/users/{userId}/habitSuggestions)
+    // --------------------------------------------------------------------
+
+    /**
+     * @description Controls access to AI-generated habit suggestions for a user.
+     * @path /users/{userId}/habitSuggestions/{habitSuggestionId}
+     * @allow (get) An authenticated user reading a suggestion in their own subcollection.
+     * @deny (list) User 'A' trying to list the suggestions for User 'B'.
+     * @deny (create) User 'A' trying to create a suggestion for User 'B'.
+     * @principle Enforces document ownership and validates relational integrity.
+     */
+    match /users/{userId}/habitSuggestions/{habitSuggestionId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}

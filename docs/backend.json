@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the Habit Trace application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "User's phone number."
+        },
+        "username": {
+          "type": "string",
+          "description": "The username of the user."
+        },
+        "rank": {
+          "type": "string",
+          "description": "User's rank based on their habit tracing progress (e.g., bronze, silver, gold, master)."
+        },
+        "friendIds": {
+          "type": "array",
+          "description": "References to other users who are friends with this user. (Relationship: User N:N User)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "username"
+      ]
+    },
+    "Habit": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Habit",
+      "type": "object",
+      "description": "Represents a habit that a user is tracking.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the habit entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the user who owns this habit. (Relationship: User 1:N Habit)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the habit."
+        },
+        "description": {
+          "type": "string",
+          "description": "A short description of the habit."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The date and time when the habit was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name"
+      ]
+    },
+    "HabitCompletion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "HabitCompletion",
+      "type": "object",
+      "description": "Represents the completion status of a habit on a specific date.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the habit completion entity."
+        },
+        "habitId": {
+          "type": "string",
+          "description": "Reference to the habit that was completed. (Relationship: Habit 1:N HabitCompletion)"
+        },
+        "completionDate": {
+          "type": "string",
+          "description": "The date when the habit was marked as completed.",
+          "format": "date-time"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Indicates whether the habit was completed on the specified date."
+        }
+      },
+      "required": [
+        "id",
+        "habitId",
+        "completionDate",
+        "completed"
+      ]
+    },
+    "HabitSuggestion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "HabitSuggestion",
+      "type": "object",
+      "description": "Represents a habit suggestion provided by the AI.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the habit suggestion."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the user who received this habit suggestion. (Relationship: User 1:N HabitSuggestion)"
+        },
+        "habitName": {
+          "type": "string",
+          "description": "The name of the suggested habit."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Reason why this habit was suggested to the user."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "habitName"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  Root path for all user-owned data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/habits/{habitId}",
+        "definition": {
+          "entityName": "Habit",
+          "schema": {
+            "$ref": "#/backend/entities/Habit"
+          },
+          "description": "Stores habits created by the user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "habitId",
+              "description": "The unique identifier for the habit."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/habitCompletions/{habitCompletionId}",
+        "definition": {
+          "entityName": "HabitCompletion",
+          "schema": {
+            "$ref": "#/backend/entities/HabitCompletion"
+          },
+          "description": "Stores completion status for each habit. Includes denormalized 'userId' (via habitId lookup) for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "habitCompletionId",
+              "description": "The unique identifier for the habit completion."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/habitSuggestions/{habitSuggestionId}",
+        "definition": {
+          "entityName": "HabitSuggestion",
+          "schema": {
+            "$ref": "#/backend/entities/HabitSuggestion"
+          },
+          "description": "Stores habit suggestions provided by the AI.  Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "habitSuggestionId",
+              "description": "The unique identifier for the habit suggestion."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Habit Trace application's core features, emphasizing security, scalability, and ease of debugging.  The structure is built around path-based ownership for private user data and denormalization for authorization independence.  \n\n**Authorization Independence:** The primary strategy for achieving authorization independence is to avoid `get()` calls in Firestore rules. This is accomplished by storing the user ID directly within habit and habit completion documents. This allows rules to validate ownership based solely on the `request.auth.uid` and the document's `userId` field, without needing to fetch the user document.\n\n**Structural Segregation:** The structure separates user data (habits, habit completions, habit suggestions) under the `/users/{userId}` path, providing a clear boundary for user-specific data access control. This adheres to the principle of homogeneous security posture.\n\n**Access Modeling:** Path-based ownership (`/users/{userId}/habits/{habitId}`) is used for private user data.  This structure is efficient for querying a user's habits and securing access to only the owning user.\n\n**QAPs (Rules Are Not Filters):**  The structure supports secure list operations by ensuring that all documents within a collection share the same security requirements.  For example, listing habits under `/users/{userId}/habits` is secure because the rules can easily enforce that only the user with the matching `userId` can access those habits.\n\n**Invariants:** The structure facilitates the enforcement of invariants such as ownership by requiring the `userId` field in the `Habit` and `HabitSuggestion` collections. Timestamps can be enforced using rules that check the `request.time` when creating or updating documents."
+  }
+}
