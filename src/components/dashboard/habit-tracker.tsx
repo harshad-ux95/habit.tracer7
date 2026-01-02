@@ -8,7 +8,7 @@ import { Plus } from "lucide-react";
 import HabitItem from "./habit-item";
 import AddHabitDialog from './add-habit-dialog';
 import { useCollection, useFirestore, useUser, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
-import type { Habit } from '@/lib/types';
+import type { Habit, TimeSlot } from '@/lib/types';
 import { collection, doc } from 'firebase/firestore';
 
 export default function HabitTracker() {
@@ -22,7 +22,7 @@ export default function HabitTracker() {
   
   const { data: habits, isLoading } = useCollection<Habit>(habitsQuery);
 
-  const handleAddHabit = (newHabit: Omit<Habit, 'id' | 'isCompletedToday' | 'streak' | 'userId' | 'icon'> & {icon: string, category: Habit['category']}) => {
+  const handleAddHabit = (newHabit: Omit<Habit, 'id' | 'isCompletedToday' | 'streak' | 'userId' | 'icon'> & {icon: string, category: Habit['category'], timeSlot: TimeSlot}) => {
     if (!user || !habitsQuery) return;
     const newHabitData: Omit<Habit, 'id'> = { 
         ...newHabit, 
@@ -54,7 +54,7 @@ export default function HabitTracker() {
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle className="font-headline text-xl">
-            Your Habits
+            Habits
           </CardTitle>
           <CardDescription>
             {completedHabits} of {totalHabits} completed today.

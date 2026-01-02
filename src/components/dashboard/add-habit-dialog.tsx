@@ -15,12 +15,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { BookOpen, Dumbbell, Brain, Brush, LucideIcon } from 'lucide-react';
-import type { Habit } from '@/lib/types';
+import type { Habit, TimeSlot } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 interface AddHabitDialogProps {
   children: React.ReactNode;
-  onAddHabit: (newHabit: { name: string; category: Habit['category']; icon: string }) => void;
+  onAddHabit: (newHabit: { name: string; category: Habit['category']; icon: string; timeSlot: TimeSlot }) => void;
 }
 
 const iconMap = {
@@ -37,10 +38,13 @@ const categories: { name: Habit['category']; icon: keyof typeof iconMap }[] = [
   { name: 'Creativity', icon: 'Brush' },
 ];
 
+const timeSlots: TimeSlot[] = ['Anytime', 'Morning', 'Afternoon', 'Evening'];
+
 export default function AddHabitDialog({ children, onAddHabit }: AddHabitDialogProps) {
   const [open, setOpen] = useState(false);
   const [habitName, setHabitName] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(categories[0]);
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<TimeSlot>('Anytime');
 
   const handleSubmit = () => {
     if (habitName.trim() === '') return;
@@ -48,9 +52,11 @@ export default function AddHabitDialog({ children, onAddHabit }: AddHabitDialogP
       name: habitName,
       category: selectedCategory.name,
       icon: selectedCategory.icon,
+      timeSlot: selectedTimeSlot,
     });
     setHabitName('');
     setSelectedCategory(categories[0]);
+    setSelectedTimeSlot('Anytime');
     setOpen(false);
   };
 
@@ -99,6 +105,21 @@ export default function AddHabitDialog({ children, onAddHabit }: AddHabitDialogP
                 );
               })}
             </div>
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="time-slot" className="text-right">
+              Time Slot
+            </Label>
+            <Select value={selectedTimeSlot} onValueChange={(value: TimeSlot) => setSelectedTimeSlot(value)}>
+              <SelectTrigger id="time-slot" className="col-span-3">
+                <SelectValue placeholder="Select a time slot" />
+              </SelectTrigger>
+              <SelectContent>
+                {timeSlots.map(slot => (
+                  <SelectItem key={slot} value={slot}>{slot}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
         <DialogFooter>

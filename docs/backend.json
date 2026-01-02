@@ -66,6 +66,16 @@
           "type": "string",
           "description": "The date and time when the habit was created.",
           "format": "date-time"
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "The preferred time slot for the habit.",
+          "enum": [
+            "Anytime",
+            "Morning",
+            "Afternoon",
+            "Evening"
+          ]
         }
       },
       "required": [

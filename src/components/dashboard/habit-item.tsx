@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { Check, Edit, Save, Trash2, TrendingUp, X, BookOpen, Dumbbell, Brain, Brush, LucideIcon } from "lucide-react";
+import { Check, Edit, Save, Trash2, TrendingUp, X, BookOpen, Dumbbell, Brain, Brush, LucideIcon, Clock } from "lucide-react";
 import type { Habit } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -73,9 +73,17 @@ export default function HabitItem({ habit, onUpdate, onDelete }: HabitItemProps)
             {habit.name}
           </p>
         )}
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <TrendingUp className="h-4 w-4 text-amber-500" />
-            <span>{habit.streak} day streak</span>
+        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <div className="flex items-center gap-1">
+                <TrendingUp className="h-4 w-4 text-amber-500" />
+                <span>{habit.streak} day streak</span>
+            </div>
+            {habit.timeSlot && habit.timeSlot !== 'Anytime' && (
+                <div className="flex items-center gap-1">
+                    <Clock className="h-4 w-4" />
+                    <span>{habit.timeSlot}</span>
+                </div>
+            )}
         </div>
       </div>
       <div className="flex items-center gap-1">

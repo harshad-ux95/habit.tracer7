@@ -11,6 +11,8 @@ export type UserProfile = {
   friendIds?: string[];
 };
 
+export type TimeSlot = 'Anytime' | 'Morning' | 'Afternoon' | 'Evening';
+
 export type Habit = {
   id: string;
   name: string;
@@ -19,6 +21,7 @@ export type Habit = {
   streak: number;
   category: 'Health' | 'Productivity' | 'Personal Growth' | 'Creativity';
   isCompletedToday: boolean;
+  timeSlot?: TimeSlot;
 };
 
 export type Friend = {
