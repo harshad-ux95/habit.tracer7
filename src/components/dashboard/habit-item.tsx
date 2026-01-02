@@ -55,7 +55,7 @@ export default function HabitItem({ habit, onUpdate, onDelete }: HabitItemProps)
   const Icon = iconMap[habit.icon] || BookOpen;
 
   return (
-    <div className="flex items-center gap-4 rounded-lg border p-3 pr-4 transition-all hover:bg-muted/50">
+    <div className="flex items-center gap-4 rounded-lg border bg-card p-3 pr-4 transition-all hover:bg-muted/50">
       <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", habit.isCompletedToday ? "bg-primary/20 text-primary" : "bg-muted")}>
         <Icon className="h-6 w-6" />
       </div>
